@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgamiLab — Certificate Verification</title>
+  <meta name="description" content="AgamiLab সার্টিফিকেট যাচাই করুন — বিশ্বের যেকোনো প্রান্ত থেকে।">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    main { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 64px 24px 80px; }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--blue); border: 1px solid rgba(27,94,247,0.35);
+      border-radius: 20px; padding: 5px 14px; margin-bottom: 24px;
+    }
+    .hero-tag::before {
+      content: ''; width: 6px; height: 6px;
+      background: var(--blue); border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.5)} }
+
+    h1 { font-family:'Syne',sans-serif; font-size: clamp(30px,5vw,48px); font-weight:800; line-height:1.1; margin-bottom:14px; }
+    h1 em { font-style:normal; color:var(--blue); }
+
+    .subtitle { font-size:15px; color:rgba(245,248,255,0.45); line-height:1.8; margin-bottom:44px; }
+
+    .search-box { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:16px; padding:28px; }
+    .search-row { display:flex; gap:10px; margin-top:10px; }
+    .search-input {
+      flex:1; background:rgba(27,94,247,0.06); border:1.5px solid var(--border);
+      border-radius:10px; padding:14px 18px; color:var(--white);
+      font-family:'DM Sans',sans-serif; font-size:15px; outline:none;
+      letter-spacing:1px; transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input::placeholder { color:rgba(245,248,255,0.2); letter-spacing:2px; }
+    .search-input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(27,94,247,0.15); }
+
+    /* result */
+    #result { margin-top:22px; }
+    .r-ok { background:rgba(27,94,247,0.07); border:1px solid rgba(27,94,247,0.3); border-radius:14px; padding:24px; }
+    .r-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+    .r-tick {
+      width:40px; height:40px; border-radius:50%;
+      background:rgba(27,94,247,0.18); border:1.5px solid var(--blue);
+      display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;
+    }
+    .r-title { font-family:'Syne',sans-serif; font-weight:700; font-size:17px; color:#6FA8FF; }
+    .r-sub { font-size:13px; color:rgba(245,248,255,0.4); margin-top:2px; }
+    .r-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+    .r-field { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:10px; padding:12px 14px; }
+    .r-key { font-size:10px; color:rgba(245,248,255,0.35); letter-spacing:2px; text-transform:uppercase; margin-bottom:5px; }
+    .r-val { font-size:15px; font-weight:500; }
+
+    .r-fail { background:rgba(220,38,38,0.07); border:1px solid rgba(220,38,38,0.22); border-radius:14px; padding:32px; text-align:center; }
+    .r-fail-icon { font-size:42px; margin-bottom:12px; }
+    .r-fail-title { font-family:'Syne',sans-serif; font-weight:700; font-size:18px; color:#F87171; }
+    .r-fail-sub { font-size:14px; color:rgba(245,248,255,0.4); margin-top:8px; line-height:1.7; }
+
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:52px; }
+    .stat { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:14px; padding:20px 16px; text-align:center; }
+    .stat-num { font-family:'Syne',sans-serif; font-weight:800; font-size:28px; color:var(--blue); }
+    .stat-lbl { font-size:12px; color:rgba(245,248,255,0.4); margin-top:4px; }
+
+    footer { position:relative; z-index:1; text-align:center; padding:36px 24px; border-top:1px solid var(--border); font-size:12px; color:rgba(245,248,255,0.2); }
+
+    @media(max-width:580px) {
+      .search-row { flex-direction:column; }
+      .r-grid { grid-template-columns:1fr; }
+      .stats { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">
+    <div class="logo-icon">AL</div>
+    <span class="logo-text">Agami<span>Lab</span></span>
+  </a>
+  <div class="header-badge">Certificate Verification</div>
+</header>
+
+<main>
+  <div class="hero-tag">Official Verification Portal</div>
+  <h1 class="fade-up">Verify Your <em>Certificate</em><br>Instantly</h1>
+  <p class="subtitle fade-up">
+    AgamiLab-এর যেকোনো সার্টিফিকেট বিশ্বের যেকোনো প্রান্ত থেকে মাত্র সেকেন্ডেই যাচাই করুন।<br>
+    Certificate ID-টি নিচে লিখুন।
+  </p>
+
+  <div class="search-box fade-up">
+    <label style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(245,248,255,0.4)">CERTIFICATE ID</label>
+    <div class="search-row">
+      <input class="search-input" id="certInput" placeholder="AGL-2024-XXXXXX"
+             autocomplete="off" spellcheck="false"
+             onkeydown="if(event.key==='Enter') verify()">
+      <button class="btn btn-primary" onclick="verify()" id="verifyBtn">
+        <span id="btnText">Verify →</span>
+        <span id="btnSpinner" class="spinner" style="display:none;width:16px;height:16px;border-width:2px"></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
+  <div class="stats fade-up">
+    <div class="stat">
+      <div class="stat-num" id="totalCount">—</div>
+      <div class="stat-lbl">মোট Certificate</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">10+</div>
+      <div class="stat-lbl">IT কোর্স</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">🌍</div>
+      <div class="stat-lbl">বিশ্বব্যাপী যাচাইযোগ্য</div>
+    </div>
+  </div>
+</main>
+
+<!-- Certificate Modal -->
+<div class="modal-overlay" id="certModal">
+  <div class="modal-actions">
+    <button class="btn btn-primary" onclick="printCert()">⬇ Download / Print</button>
+    <button class="btn btn-ghost"   onclick="closeModal()">✕ বন্ধ করুন</button>
+  </div>
+  <div class="cert-wrap" id="certCanvas"></div>
+</div>
+
+<div id="toast"></div>
+
+<footer>© 2024 AgamiLab Institute of Technology · All rights reserved</footer>
+
+<script src="js/config.js"></script>
+<script>
+let currentCert = null;
+
+// Load total count
+async function loadCount() {
+  try {
+    const res = await supabase("GET", "certificates?select=id");
+    document.getElementById("totalCount").textContent = res.length;
+  } catch { document.getElementById("totalCount").textContent = "—"; }
+}
+
+async function verify() {
+  const raw = document.getElementById("certInput").value.trim().toUpperCase();
+  const box = document.getElementById("result");
+  if (!raw) return;
+
+  // Loading state
+  document.getElementById("btnText").style.display = "none";
+  document.getElementById("btnSpinner").style.display = "inline-block";
+  document.getElementById("verifyBtn").disabled = true;
+
+  try {
+    const data = await supabase("GET", `certificates?cert_id=eq.${encodeURIComponent(raw)}&select=*`);
+    box.innerHTML = "";
+    box.className = "fade-up";
+
+    if (data && data.length > 0) {
+      currentCert = data[0];
+      const g = getGrade(currentCert.score);
+      box.innerHTML = `
+        <div class="r-ok">
+          <div class="r-header">
+            <div class="r-tick">✓</div>
+            <div>
+              <div class="r-title">Certificate Verified!</div>
+              <div class="r-sub">এই সার্টিফিকেটটি বৈধ এবং AgamiLab কর্তৃক প্রদত্ত।</div>
+            </div>
+          </div>
+          <div class="r-grid">
+            <div class="r-field"><div class="r-key">Student Name</div><div class="r-val">${currentCert.student_name}</div></div>
+            <div class="r-field"><div class="r-key">Course</div><div class="r-val">${currentCert.course}</div></div>
+            <div class="r-field"><div class="r-key">Certificate ID</div><div class="r-val" style="font-family:monospace;color:#6FA8FF;font-size:13px">${currentCert.cert_id}</div></div>
+            <div class="r-field"><div class="r-key">Issue Date</div><div class="r-val">${currentCert.issue_date}</div></div>
+            <div class="r-field"><div class="r-key">Score</div><div class="r-val">${currentCert.score}/100</div></div>
+            <div class="r-field"><div class="r-key">Grade</div><div class="r-val">
+              <span class="grade-badge" style="background:${g.bg};color:${g.color}">${g.grade} — ${g.label}</span>
+            </div></div>
+            <div class="r-field" style="grid-column:1/-1"><div class="r-key">Instructor</div><div class="r-val">${currentCert.instructor || "AgamiLab Faculty"}</div></div>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="openModal()">🏆 সার্টিফিকেট দেখুন ও Download করুন</button>
+        </div>`;
+    } else {
+      currentCert = null;
+      box.innerHTML = `
+        <div class="r-fail">
+          <div class="r-fail-icon">❌</div>
+          <div class="r-fail-title">Certificate Not Found</div>
+          <div class="r-fail-sub">এই ID-তে কোনো সার্টিফিকেট পাওয়া যায়নি।<br>ID টি সঠিকভাবে লিখুন।</div>
+        </div>`;
+    }
+  } catch(e) {
+    box.innerHTML = `<div class="alert alert-error">⚠ সংযোগে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।</div>`;
+  }
+
+  document.getElementById("btnText").style.display = "inline";
+  document.getElementById("btnSpinner").style.display = "none";
+  document.getElementById("verifyBtn").disabled = false;
+}
+
+function openModal() {
+  if (!currentCert) return;
+  const c = currentCert;
+  const g = getGrade(c.score);
+  document.getElementById("certCanvas").innerHTML = buildCertHTML(c, g);
+  document.getElementById("certModal").classList.add("open");
+}
+function closeModal() { document.getElementById("certModal").classList.remove("open"); }
+
+function buildCertHTML(c, g) {
+  return `
+    <div class="cert-top">
+      <div class="cert-brand">
+        <div class="cert-brand-icon">AL</div>
+        <div>
+          <div class="cert-brand-name">Agami<span>Lab</span></div>
+          <div class="cert-brand-sub">Institute of Technology</div>
+        </div>
+      </div>
+      <div class="cert-title">CERTIFICATE</div>
+      <div class="cert-title-sub">OF COMPLETION</div>
+      <div class="cert-divider"></div>
+      <div class="cert-for">This is to certify that</div>
+      <div class="cert-name">${c.student_name}</div>
+    </div>
+    <div class="cert-body">
+      <div class="cert-course-label">Has successfully completed the course</div>
+      <div class="cert-course-name">${c.course}</div>
+      <div class="cert-meta">
+        <div class="cert-meta-item">
+          <div class="cert-meta-key">Score</div>
+          <div class="cert-meta-val">${c.score} / 100</div>
+        </div>
+        <div class="cert-meta-item">
+          <div class="cert-meta-key">Grade</div>
+          <div class="cert-meta-val">
+            <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:20px;font-weight:800;font-size:13px;background:${g.bg};color:${g.color}">${g.grade} — ${g.label}</span>
+          </div>
+        </div>
+        <div class="cert-meta-item">
+          <div class="cert-meta-key">Issue Date</div>
+          <div class="cert-meta-val">${c.issue_date}</div>
+        </div>
+        <div class="cert-meta-item">
+          <div class="cert-meta-key">Instructor</div>
+          <div class="cert-meta-val">${c.instructor || "AgamiLab Faculty"}</div>
+        </div>
+      </div>
+      <div class="cert-footer">
+        <div>
+          <div class="cert-sig-line"></div>
+          <div class="cert-sig-name">Director</div>
+          <div class="cert-sig-title">AgamiLab Institute of Technology</div>
+        </div>
+        <div class="cert-id-block">
+          <div class="cert-id-label">Certificate ID</div>
+          <div class="cert-id-val">${c.cert_id}</div>
+          <div class="cert-url">Verify: agamilab.github.io/verify</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function printCert() {
+  const html = document.getElementById("certCanvas").innerHTML;
+  const w = window.open("", "_blank");
+  w.document.write(`<!DOCTYPE html><html><head><title>Certificate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{display:flex;justify-content:center;align-items:center;min-height:100vh;background:#eee;font-family:'DM Sans',sans-serif}
+    .cert-wrap{width:860px;background:#fff;border-radius:10px;overflow:hidden}
+    .cert-top{background:linear-gradient(135deg,#08090F 0%,#0D1A4A 55%,#0D2B8A 100%);padding:36px 48px 30px;position:relative;overflow:hidden}
+    .cert-top::before{content:'';position:absolute;top:-70px;right:-70px;width:240px;height:240px;border-radius:50%;border:50px solid rgba(27,94,247,.12)}
+    .cert-brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+    .cert-brand-icon{width:40px;height:40px;background:#1B5EF7;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:#fff}
+    .cert-brand-name{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#fff}
+    .cert-brand-name span{color:#6FA8FF}
+    .cert-brand-sub{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:3px;text-transform:uppercase}
+    .cert-title{font-family:'Syne',sans-serif;font-weight:800;font-size:36px;color:#fff;letter-spacing:2px}
+    .cert-title-sub{font-size:11px;letter-spacing:5px;color:rgba(255,255,255,.35);margin-top:3px}
+    .cert-divider{height:1px;background:linear-gradient(90deg,rgba(27,94,247,.7),rgba(255,255,255,.3),transparent);margin:20px 0}
+    .cert-for{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:3px;text-transform:uppercase}
+    .cert-name{font-family:'Syne',sans-serif;font-weight:700;font-size:34px;color:#fff;margin-top:4px}
+    .cert-body{background:#fff;padding:28px 48px 32px;color:#08090F}
+    .cert-course-label{font-size:11px;color:#777;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+    .cert-course-name{font-family:'Syne',sans-serif;font-weight:700;font-size:21px;margin-bottom:22px}
+    .cert-meta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+    .cert-meta-item{background:#F0F4FF;border:1px solid #D0DCFF;border-radius:10px;padding:11px 16px}
+    .cert-meta-key{font-size:9px;color:#888;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+    .cert-meta-val{font-weight:700;font-size:14px}
+    .cert-footer{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #E8EDFF;padding-top:18px}
+    .cert-sig-line{width:130px;height:1px;background:#08090F;margin-bottom:5px}
+    .cert-sig-name{font-size:13px;font-weight:600}
+    .cert-sig-title{font-size:10px;color:#888}
+    .cert-id-block{text-align:right}
+    .cert-id-label{font-size:9px;color:#888;letter-spacing:2px;text-transform:uppercase}
+    .cert-id-val{font-size:12px;font-family:monospace;color:#1B5EF7;font-weight:700;letter-spacing:1px}
+    .cert-url{font-size:9px;color:#bbb;margin-top:3px}
+  </style></head><body><div class="cert-wrap">${html}</div></body></html>`);
+  w.document.close();
+  setTimeout(() => w.print(), 700);
+}
+
+loadCount();
+</script>
+</body>
+</html>

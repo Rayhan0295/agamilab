@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgamiLab — Admin Panel</title>
+  <!-- No index for search engines -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    main { position:relative; z-index:1; max-width:960px; margin:0 auto; padding:40px 24px 80px; }
+
+    /* LOGIN */
+    .login-wrap { max-width:420px; margin:80px auto 0; text-align:center; }
+    .login-icon { font-size:52px; margin-bottom:16px; }
+    .login-title { font-family:'Syne',sans-serif; font-weight:800; font-size:26px; margin-bottom:6px; }
+    .login-sub { font-size:14px; color:rgba(245,248,255,0.4); margin-bottom:32px; }
+
+    /* TABS */
+    .tabs { display:flex; gap:4px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:12px; padding:4px; margin-bottom:28px; }
+    .tab-btn {
+      flex:1; padding:10px; border:none; background:transparent; border-radius:9px;
+      font-family:'Syne',sans-serif; font-weight:700; font-size:14px;
+      color:rgba(245,248,255,0.4); cursor:pointer; transition:all 0.2s;
+    }
+    .tab-btn.active { background:var(--blue); color:#fff; }
+
+    /* ISSUE FORM */
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .form-grid .full { grid-column:1/-1; }
+
+    .score-display {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:8px;
+    }
+    .score-val { font-family:'Syne',sans-serif; font-weight:700; font-size:22px; color:var(--blue); }
+    .grade-preview { font-size:13px; font-weight:600; padding:4px 14px; border-radius:20px; }
+
+    input[type="range"] { width:100%; accent-color:var(--blue); height:6px; border-radius:3px; cursor:pointer; }
+    .grade-scale { display:flex; justify-content:space-between; margin-top:6px; }
+    .grade-scale span { font-size:11px; font-weight:700; }
+
+    /* SUCCESS CARD */
+    .success-card {
+      background:rgba(5,150,105,0.08); border:1px solid rgba(5,150,105,0.3);
+      border-radius:14px; padding:20px 24px; margin-bottom:24px;
+    }
+    .success-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+    .success-title { font-family:'Syne',sans-serif; font-weight:700; font-size:16px; color:#6EE7B7; }
+    .success-meta { display:flex; gap:20px; flex-wrap:wrap; font-size:14px; margin-bottom:14px; }
+    .success-meta b { color:rgba(245,248,255,0.6); font-weight:400; }
+
+    /* CERT LIST */
+    .cert-row {
+      display:flex; align-items:center; gap:16px;
+      background:rgba(255,255,255,0.03); border:1px solid var(--border);
+      border-radius:14px; padding:16px 20px; margin-bottom:12px;
+      transition:border-color 0.2s;
+    }
+    .cert-row:hover { border-color:rgba(27,94,247,0.4); }
+    .cert-grade-dot {
+      width:44px; height:44px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Syne',sans-serif; font-weight:800; font-size:16px;
+      border:2px solid;
+    }
+    .cert-info { flex:1; min-width:0; }
+    .cert-student { font-family:'Syne',sans-serif; font-weight:700; font-size:16px; }
+    .cert-course-sm { font-size:13px; color:rgba(245,248,255,0.45); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .cert-id-sm { font-size:12px; font-family:monospace; color:rgba(27,94,247,0.8); margin-top:3px; }
+    .cert-actions { display:flex; gap:8px; flex-shrink:0; }
+
+    /* STATS ROW */
+    .stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
+    .stat-mini { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:12px; padding:16px; text-align:center; }
+    .stat-mini-num { font-family:'Syne',sans-serif; font-weight:800; font-size:24px; color:var(--blue); }
+    .stat-mini-lbl { font-size:11px; color:rgba(245,248,255,0.35); margin-top:3px; }
+
+    .empty-state { text-align:center; padding:60px 20px; color:rgba(245,248,255,0.3); }
+    .empty-state div:first-child { font-size:40px; margin-bottom:12px; }
+    .empty-state div:last-child { font-size:14px; }
+
+    footer { position:relative; z-index:1; text-align:center; padding:36px 24px; border-top:1px solid var(--border); font-size:12px; color:rgba(245,248,255,0.2); }
+
+    @media(max-width:640px) {
+      .form-grid { grid-template-columns:1fr; }
+      .stat-row { grid-template-columns:1fr 1fr; }
+      .cert-row { flex-wrap:wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">
+    <div class="logo-icon">AL</div>
+    <span class="logo-text">Agami<span>Lab</span></span>
+  </a>
+  <div class="header-right">
+    <div class="header-badge" id="adminBadge" style="display:none">⚙ Admin Panel</div>
+    <button class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<main>
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen">
+    <div class="login-wrap">
+      <div class="login-icon">🔐</div>
+      <div class="login-title">Admin Login</div>
+      <div class="login-sub">এই পেইজটি শুধুমাত্র AgamiLab Admin-এর জন্য।</div>
+      <div class="card">
+        <div class="field">
+          <label>Admin Password</label>
+          <input type="password" id="passInput" placeholder="পাসওয়ার্ড দিন..."
+                 onkeydown="if(event.key==='Enter') doLogin()">
+        </div>
+        <div id="loginErr" style="display:none" class="alert alert-error" style="margin-bottom:14px">❌ ভুল পাসওয়ার্ড!</div>
+        <button class="btn btn-primary btn-full" onclick="doLogin()">Login করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="dashboard" style="display:none">
+
+    <!-- Stats -->
+    <div class="stat-row" id="statsRow">
+      <div class="stat-mini"><div class="stat-mini-num" id="s-total">—</div><div class="stat-mini-lbl">মোট Certificate</div></div>
+      <div class="stat-mini"><div class="stat-mini-num" id="s-aplus">—</div><div class="stat-mini-lbl">A+ পেয়েছে</div></div>
+      <div class="stat-mini"><div class="stat-mini-num" id="s-pass">—</div><div class="stat-mini-lbl">পাস করেছে</div></div>
+      <div class="stat-mini"><div class="stat-mini-num" id="s-courses">10+</div><div class="stat-mini-lbl">কোর্স</div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-issue" onclick="switchTab('issue')">🎓 Certificate Issue করুন</button>
+      <button class="tab-btn" id="tab-list"  onclick="switchTab('list')">📋 সব Certificate</button>
+    </div>
+
+    <!-- ISSUE TAB -->
+    <div id="pane-issue">
+      <div id="successBox" style="display:none"></div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="field">
+            <label>Student Name *</label>
+            <input type="text" id="f-name" placeholder="পূর্ণ নাম লিখুন">
+          </div>
+          <div class="field">
+            <label>Email (ঐচ্ছিক)</label>
+            <input type="email" id="f-email" placeholder="student@email.com">
+          </div>
+          <div class="field full">
+            <label>Course *</label>
+            <select id="f-course"></select>
+          </div>
+          <div class="field">
+            <label>Instructor নাম</label>
+            <input type="text" id="f-instructor" placeholder="Instructor এর নাম">
+          </div>
+          <div class="field full">
+            <label>Score</label>
+            <div class="score-display">
+              <span class="score-val" id="scoreVal">85</span><span style="color:rgba(245,248,255,0.3);font-size:14px">/ 100</span>
+              <span class="grade-preview" id="gradePreview"></span>
+            </div>
+            <input type="range" id="f-score" min="0" max="100" value="85" oninput="updateScore()">
+            <div class="grade-scale" id="gradeScale"></div>
+          </div>
+        </div>
+        <div style="margin-top:22px;display:flex;gap:12px">
+          <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="issueCert()" id="issueBtn">
+            <span id="issueBtnText">🎓 Certificate Issue করুন</span>
+            <span id="issueSpinner" class="spinner" style="display:none;width:16px;height:16px;border-width:2px"></span>
+          </button>
+          <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIST TAB -->
+    <div id="pane-list" style="display:none">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+        <button class="btn btn-ghost btn-sm" onclick="loadCerts()">↻ Refresh</button>
+      </div>
+      <div id="certList"><div class="empty-state"><div>⏳</div><div>লোড হচ্ছে...</div></div></div>
+    </div>
+  </div>
+</main>
+
+<!-- Certificate Modal -->
+<div class="modal-overlay" id="certModal">
+  <div class="modal-actions">
+    <button class="btn btn-primary" onclick="printCert()">⬇ Download / Print</button>
+    <button class="btn btn-ghost" onclick="closeModal()">✕ বন্ধ করুন</button>
+  </div>
+  <div class="cert-wrap" id="certCanvas"></div>
+</div>
+
+<div id="toast"></div>
+<footer>© 2024 AgamiLab Institute of Technology · Admin Panel</footer>
+
+<script src="js/config.js"></script>
+<script>
+let authed = false;
+let currentCert = null;
+let allCerts = [];
+
+// ── AUTH ──────────────────────────────────────────────────────
+function doLogin() {
+  const val = document.getElementById("passInput").value;
+  if (val === ADMIN_PASSWORD) {
+    authed = true;
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("adminBadge").style.display = "flex";
+    document.getElementById("logoutBtn").style.display = "flex";
+    document.getElementById("loginErr").style.display = "none";
+    initDashboard();
+  } else {
+    document.getElementById("loginErr").style.display = "flex";
+    document.getElementById("passInput").value = "";
+    document.getElementById("passInput").focus();
+  }
+}
+function logout() {
+  authed = false;
+  document.getElementById("loginScreen").style.display = "block";
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("adminBadge").style.display = "none";
+  document.getElementById("logoutBtn").style.display = "none";
+  document.getElementById("passInput").value = "";
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+function initDashboard() {
+  // Populate course select
+  const sel = document.getElementById("f-course");
+  COURSES.forEach(c => { const o = document.createElement("option"); o.value = o.textContent = c; sel.appendChild(o); });
+  // Grade scale
+  const scale = document.getElementById("gradeScale");
+  GRADES.slice().reverse().forEach(g => {
+    const s = document.createElement("span");
+    s.textContent = g.grade; s.style.color = g.color;
+    scale.appendChild(s);
+  });
+  updateScore();
+  loadStats();
+  loadCerts();
+}
+
+function updateScore() {
+  const score = parseInt(document.getElementById("f-score").value);
+  const g = getGrade(score);
+  document.getElementById("scoreVal").textContent = score;
+  const prev = document.getElementById("gradePreview");
+  prev.textContent = `${g.grade} — ${g.label}`;
+  prev.style.background = g.bg; prev.style.color = g.color;
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function switchTab(t) {
+  ["issue","list"].forEach(id => {
+    document.getElementById(`pane-${id}`).style.display = id === t ? "block" : "none";
+    document.getElementById(`tab-${id}`).classList.toggle("active", id === t);
+  });
+  if (t === "list") loadCerts();
+}
+
+// ── STATS ─────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const data = await supabase("GET", "certificates?select=score,grade");
+    document.getElementById("s-total").textContent = data.length;
+    document.getElementById("s-aplus").textContent = data.filter(d => d.grade === "A+").length;
+    document.getElementById("s-pass").textContent  = data.filter(d => d.score >= 50).length;
+  } catch {}
+}
+
+// ── ISSUE CERT ────────────────────────────────────────────────
+async function issueCert() {
+  const name = document.getElementById("f-name").value.trim();
+  const course = document.getElementById("f-course").value;
+  const score = parseInt(document.getElementById("f-score").value);
+  const instructor = document.getElementById("f-instructor").value.trim();
+  const email = document.getElementById("f-email").value.trim();
+
+  if (!name) { showToast("❌ Student Name দিন!"); return; }
+
+  const g = getGrade(score);
+  const certId = generateCertID();
+  const issueDate = new Date().toLocaleDateString("en-BD", { year:"numeric", month:"long", day:"numeric" });
+
+  document.getElementById("issueBtnText").style.display = "none";
+  document.getElementById("issueSpinner").style.display = "inline-block";
+  document.getElementById("issueBtn").disabled = true;
+
+  try {
+    const cert = await supabase("POST", "certificates", {
+      cert_id: certId,
+      student_name: name,
+      course,
+      score,
+      grade: g.grade,
+      grade_label: g.label,
+      instructor: instructor || "AgamiLab Faculty",
+      email,
+      issue_date: issueDate,
+      issued_at: Date.now(),
+    });
+
+    const issued = cert[0];
+    showSuccessBox(issued);
+    clearForm();
+    loadStats();
+    showToast("✅ Certificate সফলভাবে তৈরি হয়েছে!");
+  } catch(e) {
+    showToast("❌ Error: " + e.message);
+  }
+
+  document.getElementById("issueBtnText").style.display = "inline";
+  document.getElementById("issueSpinner").style.display = "none";
+  document.getElementById("issueBtn").disabled = false;
+}
+
+function showSuccessBox(cert) {
+  const g = getGrade(cert.score);
+  const box = document.getElementById("successBox");
+  box.style.display = "block";
+  box.innerHTML = `
+    <div class="success-card">
+      <div class="success-header">
+        <span style="font-size:22px">✅</span>
+        <span class="success-title">Certificate সফলভাবে Issue হয়েছে!</span>
+      </div>
+      <div class="success-meta">
+        <span><b>Name:</b> ${cert.student_name}</span>
+        <span><b>ID:</b> <code style="color:#6FA8FF">${cert.cert_id}</code></span>
+        <span><b>Grade:</b> <span style="background:${g.bg};color:${g.color};padding:2px 10px;border-radius:12px;font-weight:700">${g.grade}</span></span>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary btn-sm" onclick='viewCert(${JSON.stringify(cert)})'>🏆 Certificate দেখুন</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('successBox').style.display='none'">বন্ধ করুন</button>
+      </div>
+    </div>`;
+}
+
+function clearForm() {
+  document.getElementById("f-name").value = "";
+  document.getElementById("f-email").value = "";
+  document.getElementById("f-instructor").value = "";
+  document.getElementById("f-score").value = 85;
+  updateScore();
+}
+
+// ── LIST ──────────────────────────────────────────────────────
+async function loadCerts() {
+  const box = document.getElementById("certList");
+  box.innerHTML = `<div class="empty-state"><div>⏳</div><div>লোড হচ্ছে...</div></div>`;
+  try {
+    const data = await supabase("GET", "certificates?select=*&order=issued_at.desc");
+    allCerts = data;
+    if (!data.length) {
+      box.innerHTML = `<div class="empty-state"><div>📄</div><div>এখনো কোনো certificate issue করা হয়নি।</div></div>`;
+      return;
+    }
+    box.innerHTML = data.map(c => {
+      const g = getGrade(c.score);
+      return `
+        <div class="cert-row">
+          <div class="cert-grade-dot" style="color:${g.color};border-color:${g.color};background:${g.bg}">${c.grade}</div>
+          <div class="cert-info">
+            <div class="cert-student">${c.student_name}</div>
+            <div class="cert-course-sm">${c.course}</div>
+            <div class="cert-id-sm">${c.cert_id} · ${c.issue_date}</div>
+          </div>
+          <div class="cert-actions">
+            <button class="btn btn-ghost btn-sm" onclick='viewCert(${JSON.stringify(c)})'>👁 View</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCert('${c.id}','${c.cert_id}')">🗑</button>
+          </div>
+        </div>`;
+    }).join("");
+  } catch(e) {
+    box.innerHTML = `<div class="alert alert-error">❌ লোড করা যায়নি: ${e.message}</div>`;
+  }
+}
+
+async function deleteCert(id, certId) {
+  if (!confirm(`"${certId}" — এই certificate মুছে ফেলবেন?`)) return;
+  try {
+    await supabase("DELETE", `certificates?id=eq.${id}`);
+    showToast("🗑 Certificate মুছে ফেলা হয়েছে।");
+    loadCerts(); loadStats();
+  } catch(e) { showToast("❌ " + e.message); }
+}
+
+// ── CERT VIEW / PRINT ─────────────────────────────────────────
+function viewCert(c) {
+  currentCert = c;
+  const g = getGrade(c.score);
+  document.getElementById("certCanvas").innerHTML = buildCertHTML(c, g);
+  document.getElementById("certModal").classList.add("open");
+}
+function closeModal() { document.getElementById("certModal").classList.remove("open"); }
+
+function buildCertHTML(c, g) {
+  return `
+    <div class="cert-top">
+      <div class="cert-brand">
+        <div class="cert-brand-icon">AL</div>
+        <div>
+          <div class="cert-brand-name">Agami<span>Lab</span></div>
+          <div class="cert-brand-sub">Institute of Technology</div>
+        </div>
+      </div>
+      <div class="cert-title">CERTIFICATE</div>
+      <div class="cert-title-sub">OF COMPLETION</div>
+      <div class="cert-divider"></div>
+      <div class="cert-for">This is to certify that</div>
+      <div class="cert-name">${c.student_name}</div>
+    </div>
+    <div class="cert-body">
+      <div class="cert-course-label">Has successfully completed the course</div>
+      <div class="cert-course-name">${c.course}</div>
+      <div class="cert-meta">
+        <div class="cert-meta-item"><div class="cert-meta-key">Score</div><div class="cert-meta-val">${c.score} / 100</div></div>
+        <div class="cert-meta-item"><div class="cert-meta-key">Grade</div>
+          <div class="cert-meta-val"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:20px;font-weight:800;font-size:13px;background:${g.bg};color:${g.color}">${g.grade} — ${g.label}</span></div>
+        </div>
+        <div class="cert-meta-item"><div class="cert-meta-key">Issue Date</div><div class="cert-meta-val">${c.issue_date}</div></div>
+        <div class="cert-meta-item"><div class="cert-meta-key">Instructor</div><div class="cert-meta-val">${c.instructor || "AgamiLab Faculty"}</div></div>
+      </div>
+      <div class="cert-footer">
+        <div><div class="cert-sig-line"></div><div class="cert-sig-name">Director</div><div class="cert-sig-title">AgamiLab Institute of Technology</div></div>
+        <div class="cert-id-block">
+          <div class="cert-id-label">Certificate ID</div>
+          <div class="cert-id-val">${c.cert_id}</div>
+          <div class="cert-url">Verify: agamilab.github.io/verify</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function printCert() {
+  const html = document.getElementById("certCanvas").innerHTML;
+  const w = window.open("","_blank");
+  w.document.write(`<!DOCTYPE html><html><head><title>Certificate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}body{display:flex;justify-content:center;align-items:center;min-height:100vh;background:#eee;font-family:'DM Sans',sans-serif}
+    .cert-wrap{width:860px;background:#fff;border-radius:10px;overflow:hidden}
+    .cert-top{background:linear-gradient(135deg,#08090F 0%,#0D1A4A 55%,#0D2B8A 100%);padding:36px 48px 30px;position:relative;overflow:hidden}
+    .cert-top::before{content:'';position:absolute;top:-70px;right:-70px;width:240px;height:240px;border-radius:50%;border:50px solid rgba(27,94,247,.12)}
+    .cert-brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+    .cert-brand-icon{width:40px;height:40px;background:#1B5EF7;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:#fff}
+    .cert-brand-name{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#fff}.cert-brand-name span{color:#6FA8FF}
+    .cert-brand-sub{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:3px;text-transform:uppercase}
+    .cert-title{font-family:'Syne',sans-serif;font-weight:800;font-size:36px;color:#fff;letter-spacing:2px}
+    .cert-title-sub{font-size:11px;letter-spacing:5px;color:rgba(255,255,255,.35);margin-top:3px}
+    .cert-divider{height:1px;background:linear-gradient(90deg,rgba(27,94,247,.7),rgba(255,255,255,.3),transparent);margin:20px 0}
+    .cert-for{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:3px;text-transform:uppercase}
+    .cert-name{font-family:'Syne',sans-serif;font-weight:700;font-size:34px;color:#fff;margin-top:4px}
+    .cert-body{background:#fff;padding:28px 48px 32px;color:#08090F}
+    .cert-course-label{font-size:11px;color:#777;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+    .cert-course-name{font-family:'Syne',sans-serif;font-weight:700;font-size:21px;margin-bottom:22px}
+    .cert-meta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+    .cert-meta-item{background:#F0F4FF;border:1px solid #D0DCFF;border-radius:10px;padding:11px 16px}
+    .cert-meta-key{font-size:9px;color:#888;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+    .cert-meta-val{font-weight:700;font-size:14px}
+    .cert-footer{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #E8EDFF;padding-top:18px}
+    .cert-sig-line{width:130px;height:1px;background:#08090F;margin-bottom:5px}
+    .cert-sig-name{font-size:13px;font-weight:600}.cert-sig-title{font-size:10px;color:#888}
+    .cert-id-block{text-align:right}.cert-id-label{font-size:9px;color:#888;letter-spacing:2px;text-transform:uppercase}
+    .cert-id-val{font-size:12px;font-family:monospace;color:#1B5EF7;font-weight:700;letter-spacing:1px}
+    .cert-url{font-size:9px;color:#bbb;margin-top:3px}
+  </style></head><body><div class="cert-wrap">${html}</div></body></html>`);
+  w.document.close();
+  setTimeout(() => w.print(), 700);
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+</script>
+</body>
+</html>
